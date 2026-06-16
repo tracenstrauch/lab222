@@ -1,0 +1,184 @@
+#LAB2
+import math
+#sec1
+class Instructor:
+    def __init__(self, name):
+        self.name = name
+        self.courses = []
+    def get_name(self):
+        return self.name
+    def set_name(self, new_name):
+        if isinstance(new_name, str) and len(new_name) > 0:
+            self.name = new_name
+    def get_courses(self):
+        return self.courses
+    def remove_course(self, course):
+        if course in self.courses:
+            self.courses.remove(course)
+    def add_course(self, course):
+        if course not in self.courses:
+            self.courses.append(course)
+
+#sec2
+class Pantry:
+    def __init__(self):
+        self.items = {}
+    def __repr__(self):
+        return f"I am a Pantry object, my current stock is {self.items}"
+    def stock_pantry(self, item, qty):
+        if item in self.items:
+            self.items[item] += float(qty)
+        else:
+            self.items[item] = float(qty)
+        return f"Pantry Stock for {item}: {self.items[item]}"
+    def get_item(self, item, qty):
+        if item not in self.items:
+            return f"You don't have {item}"
+        if self.items[item] < qty:
+            self.items[item] = 0.0
+            return f"Add {item} to your shopping list!"
+        self.items[item] -= float(qty)
+        if self.items[item] == 0:
+            return f"Add {item} to your shopping list!"
+        return f"You have {self.items[item]} of {item} left"
+    def transfer(self, other_pantry, item):
+        if item in other_pantry.items and other_pantry.items[item] > 0:
+            self.stock_pantry(item, other_pantry.items[item])
+            other_pantry.items[item] = 0.0
+
+#sec3
+import math
+
+
+
+class Player:
+    def __init__(self, name):
+        self.player_name = name
+        self.games_played = 0
+        self.wins = 0
+        self.losses = 0
+        self.best_game = math.inf
+
+    def update_win(self, att):
+        self.games_played += 1
+        self.wins += 1
+        if att < self.best_game:
+            self.best_game = att
+
+    def update_loss(self):
+        self.games_played += 1
+        self.losses += 1
+
+    def __str__(self):
+        if self.games_played == 0:
+            return f"No game records for {self.player_name}"
+
+
+        if self.best_game == math.inf:
+            best = "None"
+        else:
+            best = f"{self.best_game} attempts"
+
+        return (f"*Game records for {self.player_name}*\n"
+                f"Total games: {self.games_played}\n"
+                f"Games won: {self.wins}\n"
+                f"Games lost: {self.losses}\n"
+                f"Best game: {best}")
+
+    __repr__ = __str__
+
+
+class Wordle:
+    def __init__(self, player, word):
+        self.user = player
+        self.word = word
+        self.attempts_left = 6
+        self.game_over = False
+
+    def process_guess(self, guess):
+        if len(guess) != 5:
+            return "Guess must be 5 letters long"
+        if not guess.isalpha():
+            return "Guess must be all letters"
+
+        result = ['_'] * 5
+        word_list = list(self.word)
+
+        for i in range(5):
+            if guess[i] == self.word[i]:
+                result[i] = guess[i].upper()
+                word_list[i] = None
+
+        for i in range(5):
+            if result[i] == '_' and guess[i] in word_list:
+                result[i] = guess[i].lower()
+                word_list[word_list.index(guess[i])] = None
+
+        return "".join(result)
+
+    def play(self, guess):
+        if self.game_over:
+            return "Game over"
+
+
+        feedback = self.process_guess(guess)
+
+
+        if feedback in ["Guess must be 5 letters long", "Guess must be all letters"]:
+
+            if len(guess) != 5:
+                return feedback
+
+            self.attempts_left -= 1
+            if self.attempts_left == 0:
+                self.game_over = True
+                self.user.update_loss()
+                return f"The word was {self.word}"
+            return feedback
+
+        self.attempts_left -= 1
+
+        if feedback == self.word.upper():
+            self.game_over = True
+            self.user.update_win(6 - self.attempts_left)
+            return "You won the game"
+
+        if self.attempts_left == 0:
+            self.game_over = True
+            self.user.update_loss()
+            return f"The word was {self.word}"
+
+        return feedback
+
+
+#sec4
+class Point2D:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+
+class Line:
+    def __init__(self, point1, point2):
+        self.p1 = point1
+        self.p2 = point2
+
+    @property
+    def getDistance(self):
+        dist = math.sqrt((self.p2.x - self.p1.x) ** 2 + (self.p2.y - self.p1.y) ** 2)
+        return round(dist, 3)
+
+    @property
+    def getSlope(self):
+        if math.isclose(self.p2.x - self.p1.x, 0):
+            return math.inf
+        slope = (self.p2.y - self.p1.y) / (self.p2.x - self.p1.x)
+        return round(slope, 3)
+
+
+def run_tests():
+    import doctest
+    doctest.testmod(verbose=True)
+
+if __name__ == "__main__":
+    run_tests()
